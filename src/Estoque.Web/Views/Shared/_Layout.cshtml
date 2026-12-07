@@ -1,6 +1,30 @@
+@{ var controller = ViewContext.RouteData.Values["controller"]?.ToString(); }
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>@ViewData["Title"] | Estoque de Loja</title><link rel="stylesheet" href="~/css/site.css" asp-append-version="true" /></head>
-<body><header><nav><a class="brand" asp-controller="Produtos" asp-action="Index">EL <span>Estoque de Loja</span></a><div><a asp-controller="Produtos" asp-action="Index">Produtos</a><a asp-controller="Categorias" asp-action="Index">Categorias</a><a href="/api/produtos">API JSON</a></div></nav></header>
-<main>@if (TempData["Sucesso"] is string mensagem) { <div class="success" role="status">@mensagem</div> } @RenderBody()</main>
-<footer>DSIA I · Matheus Ferreira Rocha Oliveira</footer></body></html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Estoque de Loja</title>
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav aria-label="Navegação principal">
+            <a class="brand" asp-controller="Produtos" asp-action="Index">
+                <span class="brand-symbol"><img src="~/images/logo.svg" alt="Logo Estoque de Loja" /></span>
+                <span>Estoque de Loja<small>GESTÃO DE ESTOQUE</small></span>
+            </a>
+            <div class="nav-links">
+                <a class="@(controller == "Produtos" ? "active" : "")" aria-current="@(controller == "Produtos" ? "page" : null)" asp-controller="Produtos" asp-action="Index">Produtos</a>
+                <a class="@(controller == "Categorias" ? "active" : "")" aria-current="@(controller == "Categorias" ? "page" : null)" asp-controller="Categorias" asp-action="Index">Categorias</a>
+            </div>
+        </nav>
+    </header>
+    <main>
+        @if (TempData["Sucesso"] is string mensagem) { <div class="success" role="status">@mensagem</div> }
+        @RenderBody()
+    </main>
+    <footer><span>Estoque de Loja</span><span>DSIA I · Matheus Ferreira Rocha Oliveira</span></footer>
+</body>
+</html>

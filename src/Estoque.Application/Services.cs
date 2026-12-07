@@ -15,13 +15,11 @@ public class CategoriaService(ICategoriaRepository categorias)
             throw new RegraNegocioException("O nome deve conter de 1 a 100 caracteres.");
         if (string.IsNullOrWhiteSpace(input.Descricao) || input.Descricao.Trim().Length > 300)
             throw new RegraNegocioException("A descrição deve conter de 1 a 300 caracteres.");
-        if (input.LimiteEstoque < 0)
-            throw new RegraNegocioException("O limite de estoque não pode ser negativo.");
-        if (id.HasValue && await categorias.PossuiEstoqueAcimaAsync(id.Value, input.LimiteEstoque))
-            throw new RegraNegocioException("Existem produtos com quantidade superior ao novo limite.");
+        if (input.DataCadastro == default || input.DataCadastro > DateOnly.FromDateTime(DateTime.Today))
+            throw new RegraNegocioException("Informe uma data de cadastro válida, que não esteja no futuro.");
         categoria.Nome = input.Nome.Trim();
         categoria.Descricao = input.Descricao.Trim();
-        categoria.LimiteEstoque = input.LimiteEstoque;
+        categoria.DataCadastro = input.DataCadastro;
         if (id.HasValue) await categorias.AtualizarAsync(categoria);
         else await categorias.AdicionarAsync(categoria);
         return categoria;
@@ -55,8 +53,6 @@ public class ProdutoService(IProdutoRepository produtos, ICategoriaRepository ca
             throw new RegraNegocioException("A quantidade não pode ser negativa.");
         var categoria = await categorias.BuscarAsync(input.CategoriaId)
             ?? throw new RegraNegocioException("A categoria informada não existe.");
-        if (input.Quantidade > categoria.LimiteEstoque)
-            throw new RegraNegocioException("A quantidade excede o limite de unidades por produto da categoria.");
         produto.Nome = input.Nome.Trim();
         produto.Preco = input.Preco;
         produto.Quantidade = input.Quantidade;

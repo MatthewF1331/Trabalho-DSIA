@@ -9,18 +9,12 @@ Aplicação C# / ASP.NET Core MVC (.NET 8), com Views Razor, API REST, Entity Fr
 ## Pré-requisitos
 
 - SDK do .NET 8 (somente o runtime não é suficiente).
-- PostgreSQL 16 ou Docker Desktop em execução para usar o `compose.yaml`.
+- PostgreSQL 16 em execução.
 - Execute os comandos abaixo na raiz do repositório.
 
 ## Executar
 
-1. Suba o banco local:
-
-   ```sh
-   docker compose up -d --wait
-   ```
-
-   Se já tiver PostgreSQL instalado, crie um banco `trabalho_dotnet` e ajuste `ConnectionStrings:Estoque` em `src/Estoque.Web/appsettings.json`. A configuração padrão usa `localhost:5432`, usuário `postgres` e senha **apenas de desenvolvimento** `postgres`. Não utilize credenciais reais no repositório. É possível sobrescrever pela variável de ambiente `ConnectionStrings__Estoque`.
+1. Crie um banco `trabalho_dotnet` no PostgreSQL e ajuste `ConnectionStrings:Estoque` em `src/Estoque.Web/appsettings.json`. A configuração padrão usa `localhost:5432`, usuário `postgres` e senha **apenas de desenvolvimento** `postgres`. Não utilize credenciais reais no repositório. É possível sobrescrever pela variável de ambiente `ConnectionStrings__Estoque`.
 
 2. Restaure os pacotes e a ferramenta local de migrations:
 
@@ -41,20 +35,16 @@ Aplicação C# / ASP.NET Core MVC (.NET 8), com Views Razor, API REST, Entity Fr
    dotnet run --project src/Estoque.Web
    ```
 
-5. Abra http://localhost:5080. Cadastre primeiro uma categoria em **Categorias**, por exemplo `Papelaria`, descrição `Materiais escolares`, limite `100`. Depois cadastre produtos vinculados a ela. O banco começa vazio.
+5. Abra http://localhost:5080. Cadastre primeiro uma categoria em **Categorias**, por exemplo `Papelaria`, descrição `Materiais escolares` e a data de cadastro. Depois cadastre produtos vinculados a ela. O banco começa vazio.
 
-No formulário web, informe preços com vírgula (`29,90`). Nos exemplos JSON, use ponto (`29.90`). O limite da categoria é aplicado à quantidade **de cada produto**, não à soma da categoria.
+No formulário web, informe preços com vírgula (`29,90`). Nos exemplos JSON, use ponto (`29.90`).
 
-Para parar o banco Docker, use `docker compose stop`. Os dados permanecem no volume.
+### Ambiente local preparado nesta máquina
 
-### SDK instalado localmente nesta máquina
-
-Para abrir diretamente no ambiente já preparado, execute `./iniciar-local.ps1` no PowerShell, na raiz do projeto, e acesse http://localhost:5080. Esse script usa o SDK e o PostgreSQL locais quando disponíveis, aplica as migrations e inicia o servidor. O PostgreSQL local foi instalado em `%LOCALAPPDATA%\DSIA\postgres` e os dados ficam em `%LOCALAPPDATA%\DSIA\pgdata`. Ele escuta apenas em `127.0.0.1:5432`. Não inicie simultaneamente o banco Docker na mesma porta.
-
-Para parar essa instância de PostgreSQL, após encerrar a aplicação com Ctrl+C:
+O PostgreSQL local está instalado em `%LOCALAPPDATA%\DSIA\postgres`, com dados em `%LOCALAPPDATA%\DSIA\pgdata`, e escuta apenas em `127.0.0.1:5432`. Se estiver parado, inicie no PowerShell:
 
 ```powershell
-& "$env:LOCALAPPDATA\DSIA\postgres\pgsql\bin\pg_ctl.exe" -D "$env:LOCALAPPDATA\DSIA\pgdata" -m fast stop
+& "$env:LOCALAPPDATA\DSIA\postgres\pgsql\bin\pg_ctl.exe" -D "$env:LOCALAPPDATA\DSIA\pgdata" -l "$env:LOCALAPPDATA\DSIA\postgres.log" -o '-p 5432 -h 127.0.0.1' -w start
 ```
 
 O SDK utilizado na validação está em `%LOCALAPPDATA%\DSIA\dotnet`. Se `dotnet --list-sdks` não mostrar um SDK, antes dos comandos acima execute no PowerShell:
@@ -77,7 +67,7 @@ src/
 
 Dependências: Application → Domain; Infrastructure → Domain; Web → Application e Infrastructure. Domain não referencia nenhum outro projeto. A injeção de dependência está configurada em `Program.cs`; os controllers acessam os serviços e os serviços utilizam interfaces de repositórios.
 
-São exatamente **duas entidades**. Categoria tem cinco propriedades, contando a navegação: `Id`, `Nome`, `Descricao`, `LimiteEstoque`, `Produtos`. Produto tem seis: `Id`, `Nome`, `Preco`, `Quantidade`, `CategoriaId`, `Categoria`. Os modelos de formulário e de resposta não são entidades persistidas.
+São exatamente **duas entidades**. Categoria tem cinco propriedades, contando a navegação: `Id`, `Nome`, `Descricao`, `DataCadastro`, `Produtos`. Produto tem seis: `Id`, `Nome`, `Preco`, `Quantidade`, `CategoriaId`, `Categoria`. Os modelos de formulário e de resposta não são entidades persistidas.
 
 A FK `Produto.CategoriaId` e as navegações configuram o relacionamento 1:N. A listagem de produtos carrega a categoria com `.Include(p => p.Categoria)` e os formulários usam `SelectList`. A exclusão da categoria usa `DeleteBehavior.Restrict`. Preços são persistidos como `numeric(12,2)`.
 
@@ -85,10 +75,9 @@ A FK `Produto.CategoriaId` e as navegações configuram o relacionamento 1:N. A 
 
 1. Impedir exclusão de categoria que possui produtos.
 2. Impedir preço ou quantidade negativos. O preço admite no máximo duas casas decimais e valor até `9999999999.99`.
-3. Impedir produto associado a categoria inexistente.
-4. Impedir quantidade superior ao limite de estoque por produto da categoria.
-5. Impedir redução do limite da categoria abaixo de quantidades já cadastradas.
-6. Exigir nome e descrição dentro dos limites definidos, inclusive quando os serviços são chamados fora dos controllers.
+3. Validar a data de cadastro da categoria, impedindo data vazia ou futura.
+
+Os serviços também validam os campos obrigatórios e a existência da categoria vinculada, para garantir a integridade dos cadastros.
 
 As violações lançam `RegraNegocioException`. As telas exibem mensagens de validação; a API retorna 400 com detalhes. Registros inexistentes lançam `NaoEncontradoException` e retornam 404. As validações são executadas tanto na criação quanto na edição. Formulários de alteração/exclusão usam POST com proteção antifalsificação.
 
@@ -106,7 +95,7 @@ O controller usa `[ApiController]` e `[Route("api/[controller]")]`. DTOs de resp
 
 ### POST pronto
 
-Cadastre antes a categoria pela interface. Substitua `categoriaId` pelo ID real (visível no endereço ao editar a categoria). Com limite de pelo menos 15 unidades:
+Cadastre antes a categoria pela interface. Substitua `categoriaId` pelo ID real (visível no endereço ao editar a categoria).:
 
 ```http
 POST http://localhost:5080/api/produtos
@@ -153,24 +142,16 @@ O arquivo `requests.http` contém as cinco operações e um exemplo inválido. P
 | API REST da entidade filha e códigos HTTP | `Controllers/Api/ProdutosController.cs` |
 | Identificação, comandos e payloads | Este README e `requests.http` |
 
-## Testes e validação
+## Identidade visual
 
-Com o PostgreSQL em execução e o SDK configurado:
+Interface em verde, com a logo `Frame 15.svg` fornecida pelo integrante, preservada em `src/Estoque.Web/wwwroot/images/logo.svg`.
+
+## Validação
 
 ```sh
 dotnet build Estoque.sln
-dotnet test Estoque.sln
 dotnet ef migrations has-pending-model-changes --project src/Estoque.Infrastructure --startup-project src/Estoque.Web
 ```
-
-O projeto adicional `tests/Estoque.Tests` não é uma camada da aplicação. Seu teste de integração cria um banco PostgreSQL exclusivo (`estoque_test_<identificador>`), aplica as migrations, exercita o CRUD MVC das duas entidades, a API, as regras de negócio, a proteção antifalsificação e a conversão de preços pt-BR. Ao terminar, remove somente esse banco de teste. O usuário de conexão precisa poder criar bancos. Para outra conexão, configure `ESTOQUE_TEST_CONNECTION` (o nome do banco é sempre substituído por um identificador de teste).
-
-Validação realizada: compilação sem erros ou avisos; teste de integração aprovado com PostgreSQL real; modelo sem alterações pendentes em relação à migration; navegação em Chrome com cadastro e exclusão das duas entidades, preço `29,90`, seleção de categoria e formulário em largura de 390 px. Os registros temporários usados na conferência visual foram removidos.
-
-## Referências técnicas
-
-- [Provider PostgreSQL do EF Core (Npgsql)](https://www.npgsql.org/efcore/)
-- [Configuração do DbContext (Microsoft)](https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/)
 
 ## Entrega
 

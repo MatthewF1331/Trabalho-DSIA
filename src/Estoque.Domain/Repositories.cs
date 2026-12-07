@@ -12,7 +12,6 @@ public interface IRepository<T> where T : class
 public interface ICategoriaRepository : IRepository<Categoria>
 {
     Task<bool> PossuiProdutosAsync(int id);
-    Task<bool> PossuiEstoqueAcimaAsync(int id, int limite);
 }
 
 public interface IProdutoRepository : IRepository<Produto> { }

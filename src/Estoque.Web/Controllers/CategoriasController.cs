@@ -32,7 +32,7 @@ public class CategoriasController(CategoriaService service) : Controller
             var registro = await service.BuscarAsync(id);
             ViewBag.Id = id;
 
-            return View(new CategoriaInput { Nome = registro.Nome, Descricao = registro.Descricao, LimiteEstoque = registro.LimiteEstoque });
+            return View(new CategoriaInput { Nome = registro.Nome, Descricao = registro.Descricao, DataCadastro = registro.DataCadastro });
         }
         catch (NaoEncontradoException) { return NotFound(); }
     }

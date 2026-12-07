@@ -7,10 +7,10 @@
 }
 else
 {
-    <div class="card table-wrap"><table><thead><tr><th>Nome</th><th>Descrição</th><th>Limite por produto</th><th>Ações</th></tr></thead><tbody>
+    <div class="card table-wrap"><table><thead><tr><th>Nome</th><th>Descrição</th><th>Data de cadastro</th><th>Ações</th></tr></thead><tbody>
     @foreach (var item in Model)
     {
-        <tr><td>@item.Nome</td><td>@item.Descricao</td><td>@item.LimiteEstoque</td><td class="actions"><a asp-action="Editar" asp-route-id="@item.Id">Editar</a><a class="danger-text" asp-action="Excluir" asp-route-id="@item.Id">Excluir</a></td></tr>
+        <tr><td>@item.Nome</td><td>@item.Descricao</td><td>@item.DataCadastro.ToString("dd/MM/yyyy")</td><td class="actions"><a asp-action="Editar" asp-route-id="@item.Id">Editar</a><a class="danger-text" asp-action="Excluir" asp-route-id="@item.Id">Excluir</a></td></tr>
     }
     </tbody></table></div>
     <p class="muted">@Model.Count registro(s)</p>

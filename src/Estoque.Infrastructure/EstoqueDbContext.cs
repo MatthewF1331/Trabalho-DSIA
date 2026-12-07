@@ -14,7 +14,7 @@ public class EstoqueDbContext(DbContextOptions<EstoqueDbContext> options) : DbCo
         categoria.HasKey(c => c.Id);
         categoria.Property(c => c.Nome).HasMaxLength(100).IsRequired();
         categoria.Property(c => c.Descricao).HasMaxLength(300).IsRequired();
-        categoria.ToTable("Categorias", t => t.HasCheckConstraint("CK_Categoria_Limite", "\"LimiteEstoque\" >= 0"));
+        categoria.Property(c => c.DataCadastro).HasColumnType("date").HasDefaultValueSql("CURRENT_DATE");
         var produto = modelBuilder.Entity<Produto>();
         produto.HasKey(p => p.Id);
         produto.Property(p => p.Nome).HasMaxLength(100).IsRequired();

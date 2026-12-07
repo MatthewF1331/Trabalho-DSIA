@@ -9,9 +9,8 @@ public class CategoriaInput
     [Required(ErrorMessage = "Informe a descrição."), StringLength(300)]
     [Display(Name = "Descrição")]
     public string Descricao { get; set; } = "";
-    [Range(0, int.MaxValue, ErrorMessage = "O limite deve ser zero ou positivo.")]
-    [Display(Name = "Limite de unidades por produto")]
-    public int LimiteEstoque { get; set; }
+    [Display(Name = "Data de cadastro"), DataType(DataType.Date)]
+    public DateOnly DataCadastro { get; set; } = DateOnly.FromDateTime(DateTime.Today);
 }
 
 public class ProdutoInput

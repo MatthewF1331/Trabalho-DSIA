@@ -27,7 +27,6 @@ public class CategoriaRepository(EstoqueDbContext db) : Repository<Categoria>(db
     protected override IQueryable<Categoria> Consulta => Db.Categorias.OrderBy(c => c.Nome).ThenBy(c => c.Id);
     public override Task<Categoria?> BuscarAsync(int id) => Consulta.FirstOrDefaultAsync(c => c.Id == id);
     public Task<bool> PossuiProdutosAsync(int id) => Db.Produtos.AnyAsync(p => p.CategoriaId == id);
-    public Task<bool> PossuiEstoqueAcimaAsync(int id, int limite) => Db.Produtos.AnyAsync(p => p.CategoriaId == id && p.Quantidade > limite);
 }
 
 public class ProdutoRepository(EstoqueDbContext db) : Repository<Produto>(db), IProdutoRepository
