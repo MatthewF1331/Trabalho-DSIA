@@ -7,7 +7,7 @@ namespace Estoque.Web.Controllers;
 
 public class CategoriasController(CategoriaService service) : Controller
 {
-    
+
     public async Task<IActionResult> Index() => View(await service.ListarAsync());
     public async Task<IActionResult> Criar()
     {
@@ -22,7 +22,7 @@ public class CategoriasController(CategoriaService service) : Controller
             try { await service.SalvarAsync(null, input); TempData["Sucesso"] = "Cadastro realizado."; return RedirectToAction(nameof(Index)); }
             catch (RegraNegocioException ex) { ModelState.AddModelError("", ex.Message); }
         }
-        
+
         return View(input);
     }
     public async Task<IActionResult> Editar(int id)
@@ -31,7 +31,7 @@ public class CategoriasController(CategoriaService service) : Controller
         {
             var registro = await service.BuscarAsync(id);
             ViewBag.Id = id;
-            
+
             return View(new CategoriaInput { Nome = registro.Nome, Descricao = registro.Descricao, LimiteEstoque = registro.LimiteEstoque });
         }
         catch (NaoEncontradoException) { return NotFound(); }
@@ -46,7 +46,7 @@ public class CategoriasController(CategoriaService service) : Controller
             catch (RegraNegocioException ex) { ModelState.AddModelError("", ex.Message); }
         }
         ViewBag.Id = id;
-        
+
         return View(input);
     }
     public async Task<IActionResult> Excluir(int id)

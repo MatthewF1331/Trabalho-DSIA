@@ -1,7 +1,7 @@
 # Estoque de Loja - DSIA I
 
-**Integrante:** Matheus Ferreira Rocha Oliveira  
-**Disciplina:** Desenvolvimento de Sistemas de Informação Avançado I  
+**Integrante:** Matheus Ferreira Rocha Oliveira
+**Disciplina:** Desenvolvimento de Sistemas de Informação Avançado I
 **Domínio escolhido:** estoque de loja, com Categoria (1) e Produto (N).
 
 Aplicação C# / ASP.NET Core MVC (.NET 8), com Views Razor, API REST, Entity Framework Core Code-First e PostgreSQL. A interface está em português e utiliza formatação monetária brasileira.
