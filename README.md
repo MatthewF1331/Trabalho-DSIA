@@ -1,101 +1,162 @@
+
 # Estoque de Loja - DSIA I
 
-**Integrante:** Matheus Ferreira Rocha Oliveira
-**Disciplina:** Desenvolvimento de Sistemas de Informação Avançado I
-**Domínio escolhido:** estoque de loja, com Categoria (1) e Produto (N).
+**Nome:** Matheus Ferreira Rocha Oliveira  
+**Disciplina:** Desenvolvimento de Sistemas de Informação Avançado I  
+**Domínio escolhido:** Estoque de Loja
 
-Aplicação C# / ASP.NET Core MVC (.NET 8), com Views Razor, API REST, Entity Framework Core Code-First e PostgreSQL. A interface está em português e utiliza formatação monetária brasileira.
+## Sobre o projeto
 
-## Pré-requisitos
+Sistema de gerenciamento de estoque de uma loja, desenvolvido em C# com ASP.NET Core MVC, utilizando PostgreSQL para armazenamento dos dados.
 
-- SDK do .NET 8 (somente o runtime não é suficiente).
-- PostgreSQL 16 em execução.
-- Execute os comandos abaixo na raiz do repositório.
+A aplicação permite o cadastro, consulta, edição e exclusão de produtos e categorias, além de disponibilizar uma API REST para gerenciamento dos produtos.
 
-## Executar
+## Tecnologias utilizadas
 
-1. Crie um banco `trabalho_dotnet` no PostgreSQL e ajuste `ConnectionStrings:Estoque` em `src/Estoque.Web/appsettings.json`. A configuração padrão usa `localhost:5432`, usuário `postgres` e senha **apenas de desenvolvimento** `postgres`. Não utilize credenciais reais no repositório. É possível sobrescrever pela variável de ambiente `ConnectionStrings__Estoque`.
+- C# / .NET 8
+- ASP.NET Core MVC
+- Razor Views
+- Entity Framework Core (Code-First)
+- PostgreSQL 16
+- API REST
+- Repository Pattern
 
-2. Restaure os pacotes e a ferramenta local de migrations:
+## Arquitetura do projeto
 
-   ```sh
-   dotnet restore Estoque.sln
-   dotnet tool restore
-   ```
-
-3. Aplique a migration versionada (cria as tabelas e o relacionamento):
-
-   ```sh
-   dotnet ef database update --project src/Estoque.Infrastructure --startup-project src/Estoque.Web
-   ```
-
-4. Inicie a aplicação:
-
-   ```sh
-   dotnet run --project src/Estoque.Web
-   ```
-
-5. Abra http://localhost:5080. Cadastre primeiro uma categoria em **Categorias**, por exemplo `Papelaria`, descrição `Materiais escolares` e a data de cadastro. Depois cadastre produtos vinculados a ela. O banco começa vazio.
-
-No formulário web, informe preços com vírgula (`29,90`). Nos exemplos JSON, use ponto (`29.90`).
-
-### Ambiente local preparado nesta máquina
-
-O PostgreSQL local está instalado em `%LOCALAPPDATA%\DSIA\postgres`, com dados em `%LOCALAPPDATA%\DSIA\pgdata`, e escuta apenas em `127.0.0.1:5432`. Se estiver parado, inicie no PowerShell:
-
-```powershell
-& "$env:LOCALAPPDATA\DSIA\postgres\pgsql\bin\pg_ctl.exe" -D "$env:LOCALAPPDATA\DSIA\pgdata" -l "$env:LOCALAPPDATA\DSIA\postgres.log" -o '-p 5432 -h 127.0.0.1' -w start
-```
-
-O SDK utilizado na validação está em `%LOCALAPPDATA%\DSIA\dotnet`. Se `dotnet --list-sdks` não mostrar um SDK, antes dos comandos acima execute no PowerShell:
-
-```powershell
-$env:DOTNET_ROOT = "$env:LOCALAPPDATA\DSIA\dotnet"
-$env:PATH = "$env:DOTNET_ROOT;$env:PATH"
-```
-
-## Arquitetura e entidades
+O projeto foi desenvolvido utilizando arquitetura em camadas, separando as responsabilidades em quatro projetos:
 
 ```text
 Estoque.sln
 src/
-  Estoque.Domain/          Entidades, interfaces IRepository e exceções
-  Estoque.Application/     Serviços, regras de negócio e modelos de entrada/saída
-  Estoque.Infrastructure/  DbContext, mapeamentos, repositórios e migrations
-  Estoque.Web/             Controllers MVC/API, Views Razor e CSS
+├── Estoque.Domain
+├── Estoque.Application
+├── Estoque.Infrastructure
+└── Estoque.Web
 ```
 
-Dependências: Application → Domain; Infrastructure → Domain; Web → Application e Infrastructure. Domain não referencia nenhum outro projeto. A injeção de dependência está configurada em `Program.cs`; os controllers acessam os serviços e os serviços utilizam interfaces de repositórios.
+- **Domain:** entidades, interfaces dos repositórios e exceções.
+- **Application:** serviços, validações e regras de negócio.
+- **Infrastructure:** acesso ao banco de dados, DbContext, repositórios e migrations.
+- **Web:** controllers MVC, Views Razor e endpoints da API REST.
 
-São exatamente **duas entidades**. Categoria tem cinco propriedades, contando a navegação: `Id`, `Nome`, `Descricao`, `DataCadastro`, `Produtos`. Produto tem seis: `Id`, `Nome`, `Preco`, `Quantidade`, `CategoriaId`, `Categoria`. Os modelos de formulário e de resposta não são entidades persistidas.
+A injeção de dependência é configurada no arquivo `Program.cs`.
 
-A FK `Produto.CategoriaId` e as navegações configuram o relacionamento 1:N. A listagem de produtos carrega a categoria com `.Include(p => p.Categoria)` e os formulários usam `SelectList`. A exclusão da categoria usa `DeleteBehavior.Restrict`. Preços são persistidos como `numeric(12,2)`.
+## Entidades e relacionamento
 
-## Regras de negócio na camada Application
+O sistema possui duas entidades com relacionamento 1:N, em que uma categoria pode possuir vários produtos.
 
-1. Impedir exclusão de categoria que possui produtos.
-2. Impedir preço ou quantidade negativos. O preço admite no máximo duas casas decimais e valor até `9999999999.99`.
-3. Validar a data de cadastro da categoria, impedindo data vazia ou futura.
+### Categoria (1)
 
-Os serviços também validam os campos obrigatórios e a existência da categoria vinculada, para garantir a integridade dos cadastros.
+- Id
+- Nome
+- Descricao
+- DataCadastro
+- Produtos
 
-As violações lançam `RegraNegocioException`. As telas exibem mensagens de validação; a API retorna 400 com detalhes. Registros inexistentes lançam `NaoEncontradoException` e retornam 404. As validações são executadas tanto na criação quanto na edição. Formulários de alteração/exclusão usam POST com proteção antifalsificação.
+### Produto (N)
+
+- Id
+- Nome
+- Preco
+- Quantidade
+- CategoriaId
+- Categoria
+
+O relacionamento é estabelecido pela chave estrangeira `CategoriaId`.
+
+## Regras de negócio
+
+As regras de negócio são implementadas na camada Application:
+
+1. Impedir a exclusão de categorias que possuem produtos vinculados.
+2. Impedir o cadastro de produtos com preço ou quantidade negativos.
+3. Impedir o cadastro de categorias com data vazia ou futura.
+4. Validar os campos obrigatórios e a existência da categoria vinculada ao produto.
+
+Quando uma regra é violada, o sistema lança uma exceção tratada e apresenta uma mensagem ao usuário.
+
+## Interface Web
+
+A aplicação possui CRUD completo de categorias e produtos:
+
+- Listagem;
+- Cadastro;
+- Edição;
+- Exclusão.
+
+A listagem de produtos apresenta o nome da categoria vinculada utilizando `.Include()`. Os formulários utilizam `SelectList` para selecionar a categoria do produto.
+
+## Como executar
+
+### Requisitos
+
+- SDK do .NET 8 instalado;
+- PostgreSQL 16 instalado e em execução.
+
+### 1. Configurar o banco de dados
+
+Crie um banco de dados chamado `trabalho_dotnet` no PostgreSQL.
+
+Configure a string de conexão no arquivo:
+
+`src/Estoque.Web/appsettings.json`
+
+Configuração padrão de desenvolvimento:
+
+```json
+{
+  "ConnectionStrings": {
+    "Estoque": "Host=localhost;Port=5432;Database=trabalho_dotnet;Username=postgres;Password=postgres"
+  }
+}
+```
+
+Altere o usuário e a senha conforme sua configuração local. Não utilize credenciais reais no repositório.
+
+### 2. Restaurar as dependências
+
+Na raiz do projeto, execute:
+
+```sh
+dotnet restore Estoque.sln
+dotnet tool restore
+```
+
+### 3. Executar as migrations
+
+```sh
+dotnet ef database update --project src/Estoque.Infrastructure --startup-project src/Estoque.Web
+```
+
+Esse comando cria as tabelas e configura o relacionamento entre as entidades.
+
+### 4. Iniciar a aplicação
+
+```sh
+dotnet run --project src/Estoque.Web
+```
+
+Acesse a aplicação pelo endereço:
+
+http://localhost:5080
+
+O banco de dados começa vazio. Cadastre primeiro uma categoria e, posteriormente, os produtos vinculados a ela.
 
 ## API REST
 
-| Método | Rota | Resultado |
-| --- | --- | --- |
-| GET | `/api/produtos` | 200 e lista JSON (inclusive vazia) |
-| GET | `/api/produtos/{id}` | 200 ou 404 |
-| POST | `/api/produtos` | 201, produto criado e cabeçalho Location; 400 para entrada inválida |
-| PUT | `/api/produtos/{id}` | 200 e produto atualizado; 400 ou 404 |
-| DELETE | `/api/produtos/{id}` | 200 e confirmação; 404 se inexistente |
+A API permite realizar as operações de CRUD da entidade Produto.
 
-O controller usa `[ApiController]` e `[Route("api/[controller]")]`. DTOs de resposta incluem o nome da categoria e evitam ciclos de serialização. Categoria possui CRUD MVC; a API da entidade pai é opcional no enunciado e não é necessária para este projeto.
+| Método | Endpoint | Descrição | Retorno |
+| --- | --- | --- | --- |
+| GET | `/api/produtos` | Listar produtos | 200 |
+| GET | `/api/produtos/{id}` | Buscar produto por ID | 200 ou 404 |
+| POST | `/api/produtos` | Cadastrar produto | 201 ou 400 |
+| PUT | `/api/produtos/{id}` | Atualizar produto | 200, 400 ou 404 |
+| DELETE | `/api/produtos/{id}` | Excluir produto | 200 ou 404 |
 
-### POST pronto
+### Exemplo de requisição POST
 
-Cadastre antes a categoria pela interface. Substitua `categoriaId` pelo ID real (visível no endereço ao editar a categoria).:
+Cadastrar um novo produto:
 
 ```http
 POST http://localhost:5080/api/produtos
@@ -109,9 +170,11 @@ Content-Type: application/json
 }
 ```
 
-### PUT pronto
+**Retorno esperado:** 201 Created.
 
-Substitua o ID da URL pelo retornado no POST:
+### Exemplo de requisição PUT
+
+Atualizar um produto existente:
 
 ```http
 PUT http://localhost:5080/api/produtos/1
@@ -125,41 +188,24 @@ Content-Type: application/json
 }
 ```
 
-O arquivo `requests.http` contém as cinco operações e um exemplo inválido. Pode ser aberto em um cliente compatível com arquivos HTTP; os mesmos métodos, URLs e corpos podem ser usados no Postman.
+**Retorno esperado:** 200 OK.
 
-## Conferência do enunciado
+Para executar os exemplos, é necessário cadastrar uma categoria e utilizar seu ID em `categoriaId`. Na requisição PUT, utilize o ID do produto cadastrado.
 
-| Requisito | Implementação |
-| --- | --- |
-| Solução .sln e quatro projetos distintos | `Estoque.sln` e `src/` |
-| Domain sem dependências de outros projetos | `Estoque.Domain.csproj` |
-| Duas entidades, 4 a 6 propriedades, relação 1:N | `Entities.cs` |
-| PostgreSQL, EF Core, Code-First, migrations | `EstoqueDbContext.cs` e `Migrations/` |
-| Repository Pattern | Interfaces em Domain; implementações em Infrastructure |
-| Pelo menos duas regras em serviços | `Estoque.Application/Services.cs` |
-| CRUD MVC completo das duas entidades | Controllers `Categorias`/`Produtos` e respectivas Views |
-| Razor com Tag Helpers, Include e SelectList | Views, `ProdutoRepository` e `ProdutosController` |
-| API REST da entidade filha e códigos HTTP | `Controllers/Api/ProdutosController.cs` |
-| Identificação, comandos e payloads | Este README e `requests.http` |
+As requisições podem ser testadas pelo Postman ou pelo arquivo `requests.http`, disponível no repositório.
 
-## Identidade visual
+Na interface web, utilize vírgula para valores decimais (29,90). Nas requisições JSON, utilize ponto (29.90).
 
-Interface em verde, com a logo `Frame 15.svg` fornecida pelo integrante, preservada em `src/Estoque.Web/wwwroot/images/logo.svg`.
+## Validação do projeto
 
-## Validação
+Para verificar a compilação da solução:
 
 ```sh
 dotnet build Estoque.sln
-dotnet ef migrations has-pending-model-changes --project src/Estoque.Infrastructure --startup-project src/Estoque.Web
 ```
 
-## Entrega
-
-O enunciado solicita o **link de um repositório GitHub/GitLab**, contendo o código e este README na raiz. Os arquivos locais precisam ser enviados ao repositório escolhido; o link deve ser entregue no ambiente da disciplina.
-
-O repositório Git local já está inicializado. Depois de criar um repositório vazio no GitHub/GitLab, sem README automático, substitua a URL abaixo e publique:
+Para verificar se existem alterações pendentes nas migrations:
 
 ```sh
-git remote add origin https://github.com/SEU_USUARIO/DSIA.git
-git push -u origin main
+dotnet ef migrations has-pending-model-changes --project src/Estoque.Infrastructure --startup-project src/Estoque.Web
 ```

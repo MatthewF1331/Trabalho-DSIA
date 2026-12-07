@@ -31,16 +31,30 @@ Content-Type: application/json
   "categoriaId": {{categoriaId}}
 }
 
-### Regra de negócio: preço com mais de duas casas (400)
+### Regra de negócio: preço negativo (400)
 POST {{baseUrl}}/api/produtos
 Content-Type: application/json
 
 {
   "nome": "Produto inválido",
-  "preco": 1.999,
+  "preco": -1.00,
   "quantidade": 1,
+  "categoriaId": {{categoriaId}}
+}
+
+### Regra de negócio: quantidade negativa (400)
+POST {{baseUrl}}/api/produtos
+Content-Type: application/json
+
+{
+  "nome": "Produto inválido",
+  "preco": 29.90,
+  "quantidade": -1,
   "categoriaId": {{categoriaId}}
 }
 
 ### Excluir produto (200 ou 404)
 DELETE {{baseUrl}}/api/produtos/{{produtoId}}
+
+### Confirmar exclusão (404)
+GET {{baseUrl}}/api/produtos/{{produtoId}}
