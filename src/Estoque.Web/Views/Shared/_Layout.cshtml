@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>@ViewData["Title"] | Estoque de Loja</title><link rel="stylesheet" href="~/css/site.css" asp-append-version="true" /></head>
+<body><header><nav><a class="brand" asp-controller="Produtos" asp-action="Index">EL <span>Estoque de Loja</span></a><div><a asp-controller="Produtos" asp-action="Index">Produtos</a><a asp-controller="Categorias" asp-action="Index">Categorias</a><a href="/api/produtos">API JSON</a></div></nav></header>
+<main>@if (TempData["Sucesso"] is string mensagem) { <div class="success" role="status">@mensagem</div> } @RenderBody()</main>
+<footer>DSIA I · Matheus Ferreira Rocha Oliveira</footer></body></html>

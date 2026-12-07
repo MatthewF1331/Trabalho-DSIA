@@ -1,0 +1,7 @@
+@model ProdutoInput
+@{ ViewData["Title"] = "Editar produto"; }
+<h1>Editar produto</h1>
+<form asp-action="Editar" asp-route-id="@ViewBag.Id" method="post" class="card form-card">
+    <partial name="_Formulario" model="Model" />
+    <div class="form-actions"><button type="submit">Salvar</button><a asp-action="Index">Cancelar</a></div>
+</form>

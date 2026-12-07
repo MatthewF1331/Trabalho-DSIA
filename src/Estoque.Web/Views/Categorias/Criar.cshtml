@@ -1,0 +1,7 @@
+@model CategoriaInput
+@{ ViewData["Title"] = "Cadastrar categoria"; }
+<h1>Cadastrar categoria</h1>
+<form asp-action="Criar"  method="post" class="card form-card">
+    <partial name="_Formulario" model="Model" />
+    <div class="form-actions"><button type="submit">Salvar</button><a asp-action="Index">Cancelar</a></div>
+</form>

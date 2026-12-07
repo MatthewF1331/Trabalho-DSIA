@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../Estoque.Domain/Estoque.Domain.csproj" /></ItemGroup>
+</Project>

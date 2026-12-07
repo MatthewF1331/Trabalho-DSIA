@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:5080
+# Cadastre uma categoria pela tela /Categorias/Criar e informe o ID abaixo.
+@categoriaId = 1
+@produtoId = 1
+
+### Listar produtos (200)
+GET {{baseUrl}}/api/produtos
+
+### Buscar produto (200 ou 404)
+GET {{baseUrl}}/api/produtos/{{produtoId}}
+
+### Criar produto (201 e cabeçalho Location)
+POST {{baseUrl}}/api/produtos
+Content-Type: application/json
+
+{
+  "nome": "Caderno universitário",
+  "preco": 29.90,
+  "quantidade": 10,
+  "categoriaId": {{categoriaId}}
+}
+
+### Atualizar produto (200)
+PUT {{baseUrl}}/api/produtos/{{produtoId}}
+Content-Type: application/json
+
+{
+  "nome": "Caderno universitário 200 folhas",
+  "preco": 34.90,
+  "quantidade": 15,
+  "categoriaId": {{categoriaId}}
+}
+
+### Regra de negócio: preço com mais de duas casas (400)
+POST {{baseUrl}}/api/produtos
+Content-Type: application/json
+
+{
+  "nome": "Produto inválido",
+  "preco": 1.999,
+  "quantidade": 1,
+  "categoriaId": {{categoriaId}}
+}
+
+### Excluir produto (200 ou 404)
+DELETE {{baseUrl}}/api/produtos/{{produtoId}}
